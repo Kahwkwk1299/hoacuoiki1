@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Luyện Hóa Học 11 Pro (Full + SVG + AI) | source by hxh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.4s ease-in-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.3s ease-out forwards; }
+  </style>
+</head>
+<body class="text-white transition-colors duration-300">
+  <header class="sticky top-0 z-40 glass px-4 py-3 shadow-lg">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 to-fuchsia-500 flex items-center justify-center font-extrabold text-xl shadow-md">H</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Hóa Học 11 Pro</h1>
+          <p class="text-xs text-cyan-300 font-medium">Đề AI + Đề Gốc + SVG • source by hxh</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="px-3 py-1.5 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-900 text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer">
+          <span>📂</span>
+          <span>Chọn MP3 riêng</span>
+          <input type="file" id="customAudioInput" accept="audio/*" class="hidden" onchange="handleCustomAudio(event)">
+        </label>
+
+        <button id="musicBtn" onclick="toggleRemixMusic()" class="px-3 py-1.5 rounded-lg bg-fuchsia-600/80 hover:bg-fuchsia-500 text-xs font-semibold flex items-center gap-1.5 transition shadow">
+          <span id="musicIcon">🎵</span>
+          <span id="musicLabel">YouTube Remix: Tắt</span>
+        </button>
+
+        <button id="sfxBtn" onclick="toggleSfx()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          🔊 SFX: Bật
+        </button>
+
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          🌓 Giao diện
+        </button>
+
+        <div id="userBadge" class="hidden px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/30 text-xs font-semibold text-cyan-200"></div>
+      </div>
+    </div>
+
+    <div id="ytMiniBar" class="max-w-5xl mx-auto mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 font-bold shrink-0">YT</span>
+        <span id="ytStatusText" class="truncate text-slate-200">Nhạc động lực: DEADLINE MUSIC • TOP 30 Remix</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://youtu.be/xDIEeLnmEbE?si=G9yOcl-UeOZmnvpC" target="_blank" rel="noopener noreferrer"
+           class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-semibold transition">
+          Mở trên YouTube ↗
+        </a>
+        <button onclick="toggleYtDock()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 font-semibold transition">
+          Ẩn/Hiện player
+        </button>
+      </div>
+      <div id="ytPlayerDock" class="w-full hidden mt-1">
+        <div class="aspect-video max-w-md rounded-xl overflow-hidden border border-white/15 bg-black">
+          <div id="ytPlayerContainer" class="w-full h-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <audio id="customAudioPlayer" loop class="hidden"></audio>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    <section id="loginScreen" class="max-w-md mx-auto mt-8 glass rounded-3xl p-8 shadow-2xl pop-in">
+      <div class="text-center mb-6">
+        <div class="inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-300 text-xs font-semibold mb-3">
+          Ôn thi Cuối Học Kì 1 • source by hxh
+        </div>
+        <h2 class="text-2xl font-extrabold mb-1">Chào mừng bạn!</h2>
+        <p class="text-sm text-slate-300">Nhập Họ tên, Lớp để bắt đầu và lưu Bảng xếp hạng</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Họ và tên</label>
+          <input id="inputName" required type="text" placeholder="Ví dụ: Nguyễn Văn A"
+            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-400">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Lớp</label>
+          <input id="inputClass" required type="text" placeholder="Ví dụ: 11 Hóa / 11A1"
+            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-400">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:from-cyan-400 hover:to-fuchsia-400 font-bold text-white shadow-lg transform hover:scale-[1.02] transition">
+          Vào luyện đề ngay 🚀
+        </button>
+      </form>
+    </section>
+
+    <section id="homeScreen" class="hidden space-y-6 pop-in">
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="tabRemix" onclick="switchHomeTab('remix')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-fuchsia-500 to-pink-600 shadow-lg transition ring-2 ring-fuchsia-300/60">
+          🔥 VỪA NGHE REMIX VỪA LÀM
+        </button>
+        <button id="tabPractice" onclick="switchHomeTab('practice')" class="px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition">
+          📚 PHẦN ÔN LUYỆN
+        </button>
+        <button id="tabExam" onclick="switchHomeTab('exam')" class="px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition">
+          ⏱️ PHẦN LÀM ĐỀ (45 phút)
+        </button>
+        <button id="tabLeaderboard" onclick="switchHomeTab('leaderboard')" class="px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition">
+          🏆 BẢNG XẾP HẠNG
+        </button>
+      </div>
+
+      <div id="sourceFilterBar" class="flex flex-wrap items-center justify-center gap-2">
+        <button id="filterAi" onclick="switchSourceFilter('ai')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shadow transition">
+          🤖 Đề AI làm (5 đề)
+        </button>
+        <button id="filterOrig" onclick="switchSourceFilter('orig')" class="px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition">
+          📁 Đề gốc + SVG (5 đề)
+        </button>
+        <button id="filterExtra" onclick="switchSourceFilter('extra')" class="px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition">
+          🧩 Đề mở rộng 6–8 (3 đề)
+        </button>
+        <button id="filterAll" onclick="switchSourceFilter('all')" class="px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition">
+          ✨ Tất cả (13 đề)
+        </button>
+      </div>
+
+      <div id="modeBanner" class="glass rounded-2xl p-4 text-center text-sm text-fuchsia-200 border border-fuchsia-400/30"></div>
+      <div id="examsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="leaderboardPanel" class="hidden glass rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl font-bold flex items-center gap-2">🏆 Bảng Xếp Hạng</h3>
+          <button onclick="clearLeaderboard()" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-200 transition">Xóa lịch sử</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-white/15 text-slate-300">
+                <th class="py-3 px-2">Hạng</th>
+                <th class="py-3 px-2">Họ và tên</th>
+                <th class="py-3 px-2">Lớp</th>
+                <th class="py-3 px-2">Đề / Chế độ</th>
+                <th class="py-3 px-2">Điểm</th>
+                <th class="py-3 px-2">Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="hidden space-y-5 pop-in">
+      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="quizModeBadge" class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold"></span>
+            <span id="quizSourceBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 font-bold"></span>
+          </div>
+          <h2 id="quizTitle" class="text-xl font-bold mt-1"></h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="timerBox" class="hidden px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 font-mono font-bold text-amber-300">45:00</div>
+          <button onclick="goHome()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold transition">← Thoát</button>
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="questionCard" class="glass rounded-3xl p-6 md:p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <span id="qCounter" class="text-xs font-bold uppercase tracking-wider text-cyan-300"></span>
+          <span id="qPartBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30"></span>
+        </div>
+        <h3 id="qText" class="text-lg md:text-xl font-semibold leading-relaxed mb-4 whitespace-pre-line"></h3>
+        <div id="diagramContainer" class="mb-6"></div>
+        <div id="optionsContainer" class="space-y-3"></div>
+        <div id="explanationBox" class="hidden mt-6 p-4 rounded-2xl border text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-4 border-t border-white/10">
+          <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-semibold text-sm transition disabled:opacity-40">← Câu trước</button>
+          <div class="flex gap-2">
+            <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-sm shadow transition">Câu tiếp →</button>
+            <button id="submitBtn" onclick="finishQuiz()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 font-bold text-sm shadow transition">Nộp bài ✅</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="hidden max-w-3xl mx-auto space-y-6 pop-in">
+      <div class="glass rounded-3xl p-8 text-center shadow-2xl">
+        <div class="text-5xl mb-3" id="resultEmoji">🎉</div>
+        <h2 class="text-3xl font-extrabold mb-1" id="resultTitle">Hoàn thành!</h2>
+        <p class="text-slate-300 text-sm mb-6" id="resultSubtitle"></p>
+        <div class="inline-flex items-baseline gap-1 px-8 py-4 rounded-2xl bg-white/10 border border-white/20 mb-6">
+          <span id="resultScore" class="text-5xl font-extrabold text-cyan-300">0</span>
+          <span class="text-xl text-slate-300">/ 10 điểm</span>
+        </div>
+        <div class="flex flex-wrap justify-center gap-4 text-sm mb-6">
+          <div class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-semibold" id="resultCorrect">Đúng: 0</div>
+          <div class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-semibold" id="resultWrong">Sai: 0</div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="goHome()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold transition">Về trang chủ</button>
+          <button onclick="retryQuiz()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 font-bold shadow-lg transition">Làm lại đề này 🔄</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h3 class="text-lg font-bold text-amber-300">📝 Chi tiết đáp án & Giải thích</h3>
+        <div id="reviewContainer" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-6 text-xs text-slate-400">
+    Hóa Học 11 • Có mục <b>Đề do AI làm</b> & SVG mô phỏng đề gốc • <span class="text-cyan-300 font-semibold">source by hxh</span>
+  </footer>
+
+  <script>
+    const YT_VIDEO_ID = 'xDIEeLnmEbE';
+
+    // SVG mô phỏng cho các câu hỏi file gốc
+    const SVG_ACID_BEAKERS = `
+      <svg viewBox="0 0 460 150" class="w-full max-h-60 rounded-2xl border border-white/15 bg-slate-950/75 p-2">
+        <text x="230" y="18" fill="#cbd5e1" font-size="11" text-anchor="middle" font-weight="bold">Mô phỏng mức độ phân li H+ của 4 dung dịch acid (cùng thể tích)</text>
+        <g transform="translate(30,32)">
+          <rect x="0" y="12" width="76" height="84" rx="6" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="2" y="42" width="72" height="52" rx="4" fill="#38bdf8" fill-opacity="0.22"/>
+          <circle cx="20" cy="58" r="4" fill="#fde047"/><circle cx="38" cy="68" r="4" fill="#fde047"/><circle cx="56" cy="56" r="4" fill="#fde047"/>
+          <circle cx="28" cy="80" r="4" fill="#fde047"/><circle cx="48" cy="82" r="4" fill="#fde047"/><circle cx="62" cy="74" r="4" fill="#fde047"/>
+          <text x="38" y="112" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">X (nhiều H+)</text>
+        </g>
+        <g transform="translate(135,32)">
+          <rect x="0" y="12" width="76" height="84" rx="6" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="2" y="42" width="72" height="52" rx="4" fill="#38bdf8" fill-opacity="0.18"/>
+          <circle cx="24" cy="66" r="4" fill="#fde047"/><circle cx="46" cy="72" r="4" fill="#fde047"/><circle cx="58" cy="82" r="4" fill="#fde047"/>
+          <text x="38" y="112" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">Y (ít H+)</text>
+        </g>
+        <g transform="translate(240,32)">
+          <rect x="0" y="12" width="76" height="84" rx="6" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="2" y="42" width="72" height="52" rx="4" fill="#38bdf8" fill-opacity="0.14"/>
+          <circle cx="30" cy="75" r="4" fill="#fde047"/><circle cx="52" cy="82" r="4" fill="#fde047"/>
+          <text x="38" y="112" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">Z (yếu)</text>
+        </g>
+        <g transform="translate(345,32)">
+          <rect x="0" y="12" width="76" height="84" rx="6" fill="none" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="2" y="42" width="72" height="52" rx="4" fill="#38bdf8" fill-opacity="0.12"/>
+          <circle cx="38" cy="78" r="4" fill="#fde047"/>
+          <text x="38" y="112" fill="#e2e8f0" font-size="12" text-anchor="middle" font-weight="bold">T (yếu)</text>
+        </g>
+      </svg>
+    `;
+
+    const SVG_MS_88 = `
+      <svg viewBox="0 0 440 155" class="w-full max-h-60 rounded-2xl border border-white/15 bg-slate-950/75 p-2">
+        <line x1="45" y1="122" x2="415" y2="122" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="45" y1="22" x2="45" y2="122" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="16" y="30" fill="#94a3b8" font-size="11">%</text>
+        <text x="382" y="142" fill="#94a3b8" font-size="11">m/z</text>
+        <g stroke="#22d3ee" stroke-width="3">
+          <line x1="82" y1="122" x2="82" y2="68"/>
+          <line x1="128" y1="122" x2="128" y2="86"/>
+          <line x1="180" y1="122" x2="180" y2="34"/>
+          <line x1="236" y1="122" x2="236" y2="96"/>
+          <line x1="280" y1="122" x2="280" y2="103"/>
+          <line x1="322" y1="122" x2="322" y2="74"/>
+          <line x1="372" y1="122" x2="372" y2="54"/>
+        </g>
+        <g fill="#e2e8f0" font-size="10" text-anchor="middle">
+          <text x="82" y="135">15</text><text x="128" y="135">29</text><text x="180" y="135">43</text>
+          <text x="236" y="135">61</text><text x="280" y="135">70</text><text x="322" y="135">73</text>
+          <text x="372" y="135" fill="#fde047" font-weight="bold">88</text>
+        </g>
+      </svg>
+    `;
+
+    const SVG_DISTILLATION = `
+      <svg viewBox="0 0 460 155" class="w-full max-h-60 rounded-2xl border border-white/15 bg-slate-950/75 p-2">
+        <text x="230" y="18" fill="#cbd5e1" font-size="11" text-anchor="middle" font-weight="bold">Sơ đồ mô phỏng phương pháp chưng cất</text>
+        <circle cx="110" cy="100" r="30" fill="#38bdf8" fill-opacity="0.22" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M98 135 Q110 124 122 135" stroke="#fb923c" stroke-width="3" fill="none"/>
+        <rect x="102" y="45" width="16" height="28" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+        <line x1="118" y1="54" x2="310" y2="96" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+        <line x1="122" y1="55" x2="306" y2="95" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+        <path d="M310 96 L355 124 L380 124 L380 136 L345 136 Z" fill="#22d3ee" fill-opacity="0.25" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="110" y="149" fill="#bae6fd" font-size="10" text-anchor="middle">Bình cầu (hỗn hợp)</text>
+        <text x="215" y="64" fill="#fde047" font-size="10" text-anchor="middle">Ống sinh hàn</text>
+        <text x="362" y="149" fill="#86efac" font-size="10" text-anchor="middle">Bình hứng</text>
+      </svg>
+    `;
+
+    const SVG_TITRATION = `
+      <svg viewBox="0 0 460 155" class="w-full max-h-60 rounded-2xl border border-white/15 bg-slate-950/75 p-2">
+        <text x="230" y="18" fill="#cbd5e1" font-size="11" text-anchor="middle" font-weight="bold">Sơ đồ mô phỏng chuẩn độ acid – base</text>
+        <line x1="145" y1="28" x2="145" y2="138" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="115" y1="138" x2="275" y2="138" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="192" y="30" width="16" height="58" fill="#e2e8f0" fill-opacity="0.15" stroke="#e2e8f0" stroke-width="2"/>
+        <rect x="194" y="45" width="12" height="41" fill="#38bdf8" fill-opacity="0.45"/>
+        <line x1="200" y1="88" x2="200" y2="100" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M180 136 L220 136 L210 105 L190 105 Z" fill="#f472b6" fill-opacity="0.3" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="278" y="62" fill="#bae6fd" font-size="11">Burette: NaOH 0,10M</text>
+        <text x="278" y="122" fill="#f9a8d4" font-size="11">Erlen: HCl + phenolphthalein</text>
+      </svg>
+    `;
+
+    // Audio & YouTube
+    let audioCtx = null, sfxEnabled = true, remixPlaying = false, activeMusicSource = 'none';
+    let remixInterval = null, beatStep = 0, customAudioUrl = null, customAudioName = '', repoAudioAvailable = false;
+    let ytPlayer = null, ytReady = false, ytEmbedBlocked = false, pendingYtPlay = false;
+
+    (function loadYouTubeApi() {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    })();
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayerContainer', {
+        videoId: YT_VIDEO_ID,
+        playerVars: { autoplay: 0, controls: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+        events: {
+          onReady: () => { ytReady = true; if (pendingYtPlay) { pendingYtPlay = false; playYouTubeMusic(); } },
+          onError: () => {
+            ytEmbedBlocked = true;
+            document.getElementById('ytStatusText').textContent = 'YouTube hạn chế nhúng — bấm "Mở trên YouTube ↗" hoặc dùng beat/MP3.';
+            if (activeMusicSource === 'youtube') { stopSynthBeat(); startSynthBeat(); }
+          }
+        }
+      });
+    };
+
+    function toggleYtDock() { document.getElementById('ytPlayerDock').classList.toggle('hidden'); }
+
+    (function checkRepoAudio() {
+      const player = document.getElementById('customAudioPlayer');
+      const testAudio = new Audio('./audio/remix.mp3');
+      testAudio.addEventListener('canplaythrough', () => { repoAudioAvailable = true; if (!customAudioUrl) { player.src = './audio/remix.mp3'; player.volume = 0.6; } }, { once: true });
+      testAudio.addEventListener('error', () => { repoAudioAvailable = false; }, { once: true });
+    })();
+
+    function initAudio() {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function handleCustomAudio(e) {
+      const file = e.target.files[0]; if (!file) return;
+      if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+      customAudioUrl = URL.createObjectURL(file);
+      customAudioName = file.name.length > 18 ? file.name.slice(0, 15) + '...' : file.name;
+      const p = document.getElementById('customAudioPlayer'); p.src = customAudioUrl; p.volume = 0.6;
+      stopAllMusic(); startMusic();
+    }
+
+    function playTone(freqs, type, dur, stepGap, vol) {
+      if (!sfxEnabled) return; initAudio(); const now = audioCtx.currentTime;
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f, now + i * stepGap);
+        gain.gain.setValueAtTime(vol, now + i * stepGap);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * stepGap + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * stepGap); osc.stop(now + i * stepGap + dur + 0.02);
+      });
+    }
+    const playCorrectSound = () => playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.25, 0.06, 0.18);
+    const playWrongSound = () => playTone([220, 140], 'sawtooth', 0.25, 0.05, 0.14);
+    const playVictorySound = () => playTone([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], 'sine', 0.35, 0.1, 0.2);
+
+    function startSynthBeat() {
+      initAudio(); beatStep = 0; activeMusicSource = 'synth';
+      const bass = [110, 110, 130.8, 110, 98, 98, 146.8, 130.8];
+      const lead = [440, 0, 523.2, 440, 659.2, 0, 587.3, 523.2, 440, 0, 523.2, 659.2, 784, 659.2, 523.2, 392];
+      remixInterval = setInterval(() => {
+        const now = audioCtx.currentTime;
+        if (beatStep % 2 === 0) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.frequency.setValueAtTime(150, now); o.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+          g.gain.setValueAtTime(0.3, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.21);
+        } else {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(bass[Math.floor(beatStep / 2) % bass.length], now);
+          g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.17);
+        }
+        const n = lead[beatStep % lead.length];
+        if (n > 0) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'square'; o.frequency.setValueAtTime(n, now);
+          g.gain.setValueAtTime(0.03, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.15);
+        }
+        beatStep++;
+      }, 230);
+      document.getElementById('musicLabel').textContent = 'Beat Remix: Đang phát';
+    }
+    const stopSynthBeat = () => { clearInterval(remixInterval); remixInterval = null; };
+
+    function playYouTubeMusic() {
+      activeMusicSource = 'youtube'; document.getElementById('ytPlayerDock').classList.remove('hidden');
+      if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        try { ytPlayer.unMute(); ytPlayer.setVolume(70); ytPlayer.playVideo(); document.getElementById('musicLabel').textContent = 'YouTube: Đang phát'; }
+        catch { startSynthBeat(); }
+      } else { pendingYtPlay = true; document.getElementById('musicLabel').textContent = 'YouTube: Đang tải...'; }
+    }
+
+    function stopAllMusic() {
+      stopSynthBeat(); pendingYtPlay = false; document.getElementById('customAudioPlayer').pause();
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') { try { ytPlayer.pauseVideo(); } catch {} }
+      remixPlaying = false; activeMusicSource = 'none';
+      const btn = document.getElementById('musicBtn');
+      document.getElementById('musicLabel').textContent = customAudioUrl ? 'MP3: Tắt' : 'YouTube Remix: Tắt';
+      btn.classList.remove('bg-emerald-500'); btn.classList.add('bg-fuchsia-600/80');
+    }
+
+    function startMusic() {
+      const btn = document.getElementById('musicBtn'); remixPlaying = true;
+      btn.classList.remove('bg-fuchsia-600/80'); btn.classList.add('bg-emerald-500');
+      if (customAudioUrl || repoAudioAvailable) {
+        document.getElementById('customAudioPlayer').play().catch(() => {});
+        activeMusicSource = customAudioUrl ? 'custom' : 'repo';
+        document.getElementById('musicLabel').textContent = `MP3: ${customAudioName || 'remix.mp3'}`;
+      } else if (!ytEmbedBlocked) playYouTubeMusic(); else startSynthBeat();
+    }
+
+    const toggleRemixMusic = () => remixPlaying ? stopAllMusic() : startMusic();
+    const toggleSfx = () => { sfxEnabled = !sfxEnabled; document.getElementById('sfxBtn').textContent = sfxEnabled ? '🔊 SFX: Bật' : '🔇 SFX: Tắt'; };
+    const toggleTheme = () => document.body.classList.toggle('glass-light');
+
+    // 5 ĐỀ DO AI LÀM
+    const AI_EXAMS = [
+      { id: 101, source: 'ai', badge: 'Đề do AI làm', title: "Đề AI 1 — Cân bằng & Hữu cơ HK1", subtitle: "GK I (20%) • H2SO4 • Đại cương Hữu cơ", questions: [
+        { part: "Chương 1 (GK I)", q: "Câu 1: Trạng thái cân bằng hóa học đạt được khi:", opts: ["A. Phản ứng thuận dừng lại", "B. Tốc độ thuận bằng tốc độ nghịch", "C. Nồng độ chất đầu bằng sản phẩm", "D. Không còn chất tham gia"], ans: 1, exp: "Cân bằng động: v(thuận) = v(nghịch)." },
+        { part: "Chương 1 (GK I)", q: "Câu 2: Dung dịch có [H+] = 10^-4 M có pH bằng:", opts: ["A. 10", "B. -4", "C. 4", "D. 0,4"], ans: 2, exp: "pH = -log(10^-4) = 4." },
+        { part: "Chương 2 (GK I)", q: "Câu 3: Khí NH3 làm quỳ tím ẩm chuyển sang:", opts: ["A. Đỏ", "B. Xanh", "C. Không đổi", "D. Vàng"], ans: 1, exp: "NH3 tạo môi trường base yếu." },
+        { part: "Chương 2 (H2SO4)", q: "Câu 4: Thuốc thử nhận biết ion SO4^2- là:", opts: ["A. Quỳ tím", "B. Dung dịch chứa Ba^2+", "C. Dung dịch NaCl", "D. Dung dịch NH3"], ans: 1, exp: "Tạo kết tủa trắng BaSO4." },
+        { part: "Chương 3 (Bài 10)", q: "Câu 5: Nguyên tố bắt buộc trong hợp chất hữu cơ là:", opts: ["A. Hydrogen", "B. Oxygen", "C. Carbon", "D. Nitrogen"], ans: 2, exp: "Hợp chất hữu cơ là hợp chất của C." },
+        { part: "Chương 3 (Bài 11)", q: "Câu 6: Tách 2 chất lỏng tan lẫn lệch nhiệt độ sôi dùng:", opts: ["A. Chiết", "B. Chưng cất", "C. Lọc", "D. Thăng hoa"], ans: 1, exp: "Chưng cất dựa vào nhiệt độ sôi." },
+        { part: "Chương 3 (Bài 12)", q: "Câu 7: Đốt hydrocarbon cho n(CO2) = n(H2O) có thể là:", opts: ["A. Alkane", "B. Alkene", "C. Alkyne", "D. Benzene"], ans: 1, exp: "Alkene (CnH2n)." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 8: Đồng phân cấu tạo có:", opts: ["A. Cùng CTPT, khác CTCT", "B. Cùng CTCT, khác CTPT", "C. Hơn kém CH2", "D. Cùng M"], ans: 0, exp: "Cùng CTPT nhưng trật tự liên kết khác nhau." }
+      ]},
+      { id: 102, source: 'ai', badge: 'Đề do AI làm', title: "Đề AI 2 — Trọng tâm H2SO4 & Tách chất", subtitle: "Ma trận HK1 • 40% Biết – 30% Hiểu – 30% Vận dụng", questions: [
+        { part: "Chương 1 (GK I)", q: "Câu 1: Theo Brønsted–Lowry, HSO4^- trong nước là:", opts: ["A. Chỉ acid", "B. Chỉ base", "C. Lưỡng tính", "D. Trung tính"], ans: 2, exp: "Vừa nhường vừa nhận H+." },
+        { part: "Chương 2 (GK I)", q: "Câu 2: Trong N2 + O2 ⇌ 2NO (sấm sét), N2 là:", opts: ["A. Chất oxi hóa", "B. Chất khử", "C. Vừa oxi hóa vừa khử", "D. Không đổi"], ans: 1, exp: "N tăng từ 0 lên +2." },
+        { part: "Chương 2 (H2SO4)", q: "Câu 3: Pha loãng H2SO4 đặc đúng cách là:", opts: ["A. Rót nhanh nước vào acid", "B. Rót từ từ acid vào nước", "C. Đun sôi trước", "D. Trộn bình kín"], ans: 1, exp: "Tỏa nhiều nhiệt nên rót từ từ acid vào nước." },
+        { part: "Chương 2 (H2SO4)", q: "Câu 4: H2SO4 đặc nguội thụ động hóa:", opts: ["A. Cu", "B. Zn", "C. Al", "D. Ag"], ans: 2, exp: "Al, Fe, Cr bị thụ động hóa." },
+        { part: "Chương 3 (Bài 11)", q: "Câu 5: Ngâm rượu thuốc thuộc phương pháp:", opts: ["A. Chiết lỏng – rắn", "B. Kết tinh", "C. Sắc kí", "D. Chưng cất"], ans: 0, exp: "Chiết lỏng – rắn." },
+        { part: "Chương 3 (Bài 12)", q: "Câu 6: Phổ MS có peak [M+] m/z = 74 → M =", opts: ["A. 47", "B. 74", "C. 58", "D. 88"], ans: 1, exp: "M = 74." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 7: CTĐGN của C2H4O2 là:", opts: ["A. C2H4O2", "B. CH2O", "C. C2H2O", "D. CHO"], ans: 1, exp: "Tỉ lệ 1:2:1 → CH2O." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 8: Số liên kết đơn C–C trong C3H8 là:", opts: ["A. 1", "B. 2", "C. 3", "D. 4"], ans: 1, exp: "Mạch 3C có 2 liên kết C–C." }
+      ]},
+      { id: 103, source: 'ai', badge: 'Đề do AI làm', title: "Đề AI 3 — CTPT & Cấu tạo hóa học", subtitle: "Bám sát Bài 12 – 13 + Cân bằng & N–S", questions: [
+        { part: "Chương 1 (GK I)", q: "Câu 1: Tăng nhiệt độ với PƯ thu nhiệt (ΔH > 0):", opts: ["A. Chuyển dịch nghịch", "B. Chuyển dịch thuận", "C. Không đổi", "D. Dừng lại"], ans: 1, exp: "Ưu tiên chiều thu nhiệt." },
+        { part: "Chương 2 (GK I)", q: "Câu 2: SO2 làm mất màu KMnO4 vì có:", opts: ["A. Tính acid", "B. Tính khử", "C. Tính oxi hóa", "D. Tính háo nước"], ans: 1, exp: "S(+4) lên S(+6)." },
+        { part: "Chương 3 (Bài 10)", q: "Câu 3: Cặp đồng đẳng là:", opts: ["A. CH4, C2H4", "B. CH3OH, C2H5OH", "C. C2H5OH, CH3OCH3", "D. C2H6, C2H2"], ans: 1, exp: "Cùng dãy đồng đẳng alcohol." },
+        { part: "Chương 3 (Bài 11)", q: "Câu 4: Tách đường lẫn cát (hòa tan, lọc, kết tinh):", opts: ["A. Chiết & chưng cất", "B. Hòa tan – lọc & kết tinh", "C. Sắc kí", "D. Thăng hoa"], ans: 1, exp: "Lọc + kết tinh." },
+        { part: "Chương 3 (Bài 12)", q: "Câu 5: X có 40% C, 6,67% H, 53,33% O, M = 60 → CTPT:", opts: ["A. CH2O", "B. C2H4O2", "C. C3H6O", "D. C2H6O2"], ans: 1, exp: "(CH2O)n = 60 → C2H4O2." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 6: Nhóm -OH gắn gốc hydrocarbon no là:", opts: ["A. Alcohol", "B. Carboxylic acid", "C. Ester", "D. Nitro"], ans: 0, exp: "Nhóm chức alcohol." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 7: Phát biểu SAI về cấu tạo hóa học:", opts: ["A. Đúng hóa trị", "B. Mạch nhánh/vòng", "C. Tính chất phụ thuộc cấu tạo", "D. Mọi chất hữu cơ không tan"], ans: 3, exp: "Nhiều chất hữu cơ tan tốt trong nước." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 8: Số liên kết sigma trong C2H5OH là:", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 2, exp: "8 liên kết σ." }
+      ]},
+      { id: 104, source: 'ai', badge: 'Đề do AI làm', title: "Đề AI 4 — Luyện phản xạ nhanh HK1", subtitle: "Tổng hợp • Điện li, pH & Hữu cơ", questions: [
+        { part: "Chương 1 (GK I)", q: "Câu 1: Chất điện li yếu là:", opts: ["A. HCl", "B. NaOH", "C. CH3COOH", "D. NaCl"], ans: 2, exp: "CH3COOH là acid yếu." },
+        { part: "Chương 2 (GK I)", q: "Câu 2: Muối ammonium đun nóng dễ bị:", opts: ["A. Phân hủy/nhiệt phân", "B. Hóa rắn", "C. Oxi hóa thành sulfate", "D. Trung hòa"], ans: 0, exp: "Kém bền với nhiệt." },
+        { part: "Chương 2 (H2SO4)", q: "Câu 3: Kim loại đều tác dụng H2SO4 loãng tạo H2:", opts: ["A. Cu, Fe, Zn", "B. Mg, Al, Fe", "C. Ag, Zn, Mg", "D. Cu, Ag, Au"], ans: 1, exp: "Đứng trước H." },
+        { part: "Chương 3 (Bài 10)", q: "Câu 4: Liên kết chủ yếu trong hợp chất hữu cơ:", opts: ["A. Ion", "B. Cộng hóa trị", "C. Kim loại", "D. Cho – nhận"], ans: 1, exp: "Liên kết cộng hóa trị." },
+        { part: "Chương 3 (Bài 11)", q: "Câu 5: Chiết lỏng – lỏng dựa trên:", opts: ["A. Nhiệt độ sôi", "B. Độ tan khác nhau trong 2 pha lỏng", "C. Khối lượng riêng bằng nhau", "D. Bay hơi"], ans: 1, exp: "2 dung môi không trộn lẫn." },
+        { part: "Chương 3 (Bài 12)", q: "Câu 6: CTPT cho biết:", opts: ["A. Thứ tự liên kết", "B. Số lượng nguyên tử mỗi nguyên tố", "C. Màu sắc", "D. Nhiệt độ nóng chảy"], ans: 1, exp: "Số nguyên tử mỗi nguyên tố." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 7: C2H5OH và CH3OCH3 là:", opts: ["A. Đồng đẳng", "B. Đồng phân nhóm chức", "C. Đồng phân vị trí", "D. Vô cơ"], ans: 1, exp: "Cùng C2H6O, khác nhóm chức." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 8: Nhóm -COOH đặc trưng cho:", opts: ["A. Alcohol", "B. Carboxylic acid", "C. Alkane", "D. Arene"], ans: 1, exp: "Carboxylic acid." }
+      ]},
+      { id: 105, source: 'ai', badge: 'Đề do AI làm', title: "Đề AI 5 — Chốt điểm 9–10 HK1", subtitle: "Tổng hợp ma trận • Dành cho chế độ Remix", questions: [
+        { part: "Chương 1 (GK I)", q: "Câu 1: Chất xúc tác làm gì với cân bằng?", opts: ["A. Dịch thuận", "B. Dịch nghịch", "C. Không làm chuyển dịch", "D. Tăng hiệu suất"], ans: 2, exp: "Không làm chuyển dịch cân bằng." },
+        { part: "Chương 2 (GK I)", q: "Câu 2: Tác nhân chính gây mưa acid:", opts: ["A. CO, CH4", "B. SO2, NO2", "C. N2, O2", "D. CH4, CO2"], ans: 1, exp: "SO2 và NO2." },
+        { part: "Chương 2 (H2SO4)", q: "Câu 3: H2SO4 đặc làm đường hóa đen vì:", opts: ["A. Acid mạnh", "B. Tính háo nước", "C. Bay hơi", "D. Tính khử"], ans: 1, exp: "Hút nước để lại C." },
+        { part: "Chương 3 (Bài 10)", q: "Câu 4: Hợp chất hữu cơ là:", opts: ["A. CaCO3", "B. CO2", "C. CH3COOH", "D. NaCN"], ans: 2, exp: "Acetic acid." },
+        { part: "Chương 3 (Bài 11)", q: "Câu 5: Tách tinh dầu sả lẫn nước dùng:", opts: ["A. Phễu chiết", "B. Phễu lọc", "C. Đũa thủy tinh", "D. Cốc mỏ"], ans: 0, exp: "Phễu chiết." },
+        { part: "Chương 3 (Bài 12)", q: "Câu 6: X có 80% C, 20% H, M = 30 → CTPT:", opts: ["A. CH4", "B. C2H6", "C. C2H4", "D. C3H8"], ans: 1, exp: "C2H6." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 7: Số đồng phân mạch hở của C4H10:", opts: ["A. 1", "B. 2", "C. 3", "D. 4"], ans: 1, exp: "Butane và isobutane." },
+        { part: "Chương 3 (Bài 13)", q: "Câu 8: CTCT thu gọn giúp:", opts: ["A. Bỏ mọi liên kết", "B. Nhìn nhanh mạch & nhóm chức", "C. Không dùng cho hữu cơ", "D. Chỉ cho alkane"], ans: 1, exp: "Biểu diễn gọn cấu tạo." }
+      ]}
+    ];
+
+    // 5 ĐỀ GỐC (CÓ SVG MÔ PHỎNG)
+    const ORIG_EXAMS = [
+      { id: 1, source: 'orig', badge: 'Đề gốc + SVG', title: "Đề Ôn Tập 1", subtitle: "Nguồn gốc • Có SVG 4 bình acid & phổ MS", questions: [
+        { part: "Phần I", q: "Câu 1: Dịch dạ dày (pH=2) có môi trường gì?", opts: ["A. acid", "B. base", "C. trung tính", "D. lưỡng tính"], ans: 0, exp: "pH < 7 là môi trường acid." },
+        { part: "Phần II - Đúng/Sai", q: "Câu 1: Dựa vào hình 4 dung dịch acid, nhận định (a) X mạnh hơn Y và (d) pH(X) < pH(Y):", svg: SVG_ACID_BEAKERS, opts: ["A. Cả (a) và (d) đều ĐÚNG", "B. (a) Đúng, (d) Sai", "C. (a) Sai, (d) Đúng", "D. Cả hai Sai"], ans: 0, exp: "X phân li nhiều H+ hơn nên mạnh hơn và pH nhỏ hơn." },
+        { part: "Phần III - TLN", q: "Câu 5: Dựa vào phổ MS có peak lớn nhất 88, phân tử khối của X là:", svg: SVG_MS_88, opts: ["A. 43", "B. 61", "C. 73", "D. 88"], ans: 3, exp: "Peak m/z lớn nhất là 88." }
+      ]},
+      { id: 2, source: 'orig', badge: 'Đề gốc + SVG', title: "Đề Ôn Tập 2", subtitle: "Nguồn gốc • Có SVG chuẩn độ & chưng cất", questions: [
+        { part: "Phần I", q: "Câu 1: Phản ứng thuận nghịch là:", opts: ["A. NaOH + HCl → NaCl + H2O", "B. Cl2 + H2O ⇌ HCl + HClO", "C. AgNO3 + KCl → AgCl + KNO3", "D. S + Fe → FeS"], ans: 1, exp: "Cl2 + H2O ⇌ HCl + HClO." },
+        { part: "Phần I", q: "Câu 14: Sơ đồ dụng cụ này mô phỏng phương pháp nào?", svg: SVG_DISTILLATION, opts: ["A. Chiết", "B. Sắc kí cột", "C. Chưng cất", "D. Kết tinh"], ans: 2, exp: "Bình cầu + ống sinh hàn → chưng cất." },
+        { part: "Phần II - Đúng/Sai", q: "Câu 1: Chuẩn độ HCl bằng NaOH 0,10M chỉ thị phenolphthalein:", svg: SVG_TITRATION, opts: ["A. Còn dư nhiều HCl", "B. Xuất hiện màu hồng khi sang kiềm nhẹ", "C. Không cần phản ứng hết", "D. Sai dụng cụ"], ans: 1, exp: "Phenolphthalein hóa hồng ở môi trường base nhẹ." }
+      ]},
+      { id: 3, source: 'orig', badge: 'Đề gốc + SVG', title: "Đề Ôn Tập 3", subtitle: "Nguồn gốc • Cân bằng & Hữu cơ", questions: [
+        { part: "Phần I", q: "Câu 1: SO2 + 2H2S → 3S + 2H2O chứng minh SO2 có:", opts: ["A. Tính acid", "B. Tính khử", "C. Lưỡng tính", "D. Tính oxi hóa"], ans: 3, exp: "S giảm từ +4 xuống 0." },
+        { part: "Phần III - TLN", q: "Câu 1: Số liên kết sigma (σ) trong C4H10 là:", opts: ["A. 12", "B. 13", "C. 14", "D. 10"], ans: 1, exp: "3(4) + 1 = 13." }
+      ]},
+      { id: 4, source: 'orig', badge: 'Đề gốc + SVG', title: "Đề Ôn Tập 4", subtitle: "Nguồn gốc • Đồng đẳng & Nhóm chức", questions: [
+        { part: "Phần I", q: "Câu 3: Cặp đồng đẳng là:", opts: ["A. CH3OCH3, CH3CHO", "B. CH3OH, CH3OCH3", "C. CH3OH, C2H5OH", "D. CH3CH2OH, C3H6(OH)2"], ans: 2, exp: "Cùng dãy alcohol." },
+        { part: "Phần II - Đúng/Sai", q: "Câu 1: Ethyl acetate (C4H8O2) có:", opts: ["A. 6 nguyên tử C", "B. 1 π trong C=O, CTPT C4H8O2", "C. CTĐGN CH2O", "D. 2 liên kết π"], ans: 1, exp: "C4H8O2 có 1 liên kết π." }
+      ]},
+      { id: 5, source: 'orig', badge: 'Đề gốc + SVG', title: "Đề Kiểm Tra Cuối Kì 1 (Đề 5)", subtitle: "Nguồn gốc • Tổng hợp", questions: [
+        { part: "Phần I", q: "Câu 6: Số oxi hóa của N trong NH3 là:", opts: ["A. -5", "B. +3", "C. -3", "D. +1"], ans: 2, exp: "N có số oxi hóa -3." },
+        { part: "Phần III - TLN", q: "Câu 1: Số hợp chất hữu cơ trong CaC2, CO2, HCOOH, C2H6O, CH3COOH, CH3Cl, NaCl, K2CO3:", opts: ["A. 3", "B. 4", "C. 5", "D. 6"], ans: 1, exp: "4 chất: HCOOH, C2H6O, CH3COOH, CH3Cl." }
+      ]}
+    ];
+
+    // 3 ĐỀ MỞ RỘNG 6–8
+    const EXTRA_EXAMS = [
+      { id: 206, source: 'extra', badge: 'Đề mở rộng AI', title: "Đề Ôn Tập 6", subtitle: "Cân bằng • N–S • H2SO4 • Hữu cơ", questions: AI_EXAMS[0].questions },
+      { id: 207, source: 'extra', badge: 'Đề mở rộng AI', title: "Đề Ôn Tập 7", subtitle: "GK I • H2SO4 • Tách chất & CTPT", questions: AI_EXAMS[1].questions },
+      { id: 208, source: 'extra', badge: 'Đề mở rộng AI', title: "Đề Ôn Tập 8", subtitle: "Tổng hợp 45 phút • Trọng tâm Hữu cơ", questions: AI_EXAMS[2].questions }
+    ];
+
+    const ALL_EXAMS = [...AI_EXAMS, ...ORIG_EXAMS, ...EXTRA_EXAMS];
+
+    let user = { name: '', cls: '' }, homeTab = 'remix', sourceFilter = 'ai';
+    let currentMode = 'remix', currentExam = null, currentIdx = 0, userAnswers = [];
+    let timerInterval = null, secondsLeft = 45 * 60, startTime = 0;
+
+    function handleLogin(e) {
+      e.preventDefault();
+      user.name = document.getElementById('inputName').value.trim();
+      user.cls = document.getElementById('inputClass').value.trim();
+      if (!user.name || !user.cls) return;
+      document.getElementById('userBadge').textContent = `👤 ${user.name} • ${user.cls}`;
+      document.getElementById('userBadge').classList.remove('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      switchHomeTab('remix');
+    }
+
+    function goHome() {
+      clearInterval(timerInterval); stopAllMusic();
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      renderHome();
+    }
+
+    function switchHomeTab(tab) {
+      homeTab = tab;
+      ['remix', 'practice', 'exam', 'leaderboard'].forEach(t => {
+        const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        el.className = t === tab
+          ? "px-6 py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-fuchsia-500 to-pink-600 shadow-lg transition ring-2 ring-fuchsia-300/60"
+          : "px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition";
+      });
+      renderHome();
+    }
+
+    function switchSourceFilter(filter) {
+      sourceFilter = filter;
+      const activeCls = "px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shadow transition";
+      const idleCls = "px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition";
+      ['ai', 'orig', 'extra', 'all'].forEach(k => {
+        const id = 'filter' + k.charAt(0).toUpperCase() + k.slice(1);
+        document.getElementById(id).className = filter === k ? activeCls : idleCls;
+      });
+      renderHome();
+    }
+
+    function renderHome() {
+      const grid = document.getElementById('examsGrid'), lb = document.getElementById('leaderboardPanel');
+      const banner = document.getElementById('modeBanner'), filterBar = document.getElementById('sourceFilterBar');
+      if (homeTab === 'leaderboard') { grid.classList.add('hidden'); banner.classList.add('hidden'); filterBar.classList.add('hidden'); lb.classList.remove('hidden'); renderLeaderboard(); return; }
+      lb.classList.add('hidden'); grid.classList.remove('hidden'); banner.classList.remove('hidden'); filterBar.classList.remove('hidden');
+
+      banner.innerHTML = homeTab === 'remix'
+        ? `🔥 <b>REMIX & LÀM BÀI:</b> Tự động bật nhạc YouTube động lực hoặc MP3 riêng, giải thích ngay khi làm sai.`
+        : homeTab === 'practice'
+        ? `📚 <b>ÔN LUYỆN:</b> Không giới hạn thời gian, giải thích chi tiết từng câu.`
+        : `⏱️ <b>THI THỬ 45 PHÚT:</b> Nộp bài chấm điểm và lưu Bảng xếp hạng.`;
+
+      const list = sourceFilter === 'all' ? ALL_EXAMS : ALL_EXAMS.filter(e => e.source === sourceFilter);
+      grid.innerHTML = list.map(ex => `
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between hover:border-cyan-400/50 transition transform hover:-translate-y-1 shadow-xl">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${ex.source === 'ai' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : ex.source === 'orig' ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'bg-fuchsia-500/20 text-fuchsia-300'}">${ex.badge}</span>
+              <span class="text-xs text-slate-300">${ex.questions.length} câu</span>
+            </div>
+            <h3 class="text-lg font-bold mb-1">${ex.title}</h3>
+            <p class="text-xs text-slate-300 mb-5">${ex.subtitle}</p>
+          </div>
+          <button onclick="startQuiz(${ex.id}, '${homeTab}')" class="w-full py-2.5 rounded-xl font-bold text-sm ${homeTab === 'remix' ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500' : homeTab === 'practice' ? 'bg-cyan-500 text-slate-950' : 'bg-gradient-to-r from-emerald-500 to-teal-500'} shadow transition">
+            ${homeTab === 'remix' ? 'Bật Remix & Làm Ngay 🔥' : homeTab === 'practice' ? 'Vào Ôn Luyện 📖' : 'Bắt Đầu Thi Thử ⏱️'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function startQuiz(examId, mode) {
+      currentExam = ALL_EXAMS.find(e => e.id === examId);
+      currentMode = mode; currentIdx = 0; userAnswers = new Array(currentExam.questions.length).fill(null); startTime = Date.now();
+      if (mode === 'remix' && !remixPlaying) startMusic();
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      document.getElementById('quizModeBadge').textContent = mode === 'remix' ? '🔥 REMIX & CHILL' : mode === 'practice' ? '📚 ÔN LUYỆN' : '⏱️ THI THỬ';
+      document.getElementById('quizSourceBadge').textContent = currentExam.badge;
+      document.getElementById('quizTitle').textContent = currentExam.title;
+      const timerBox = document.getElementById('timerBox'); clearInterval(timerInterval);
+      if (mode === 'exam') {
+        secondsLeft = 45 * 60; timerBox.classList.remove('hidden'); updateTimerUI();
+        timerInterval = setInterval(() => { secondsLeft--; updateTimerUI(); if (secondsLeft <= 0) { clearInterval(timerInterval); finishQuiz(); } }, 1000);
+      } else timerBox.classList.add('hidden');
+      renderQuestion();
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      document.getElementById('timerBox').textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = currentExam.questions[currentIdx], total = currentExam.questions.length;
+      document.getElementById('qCounter').textContent = `CÂU ${currentIdx + 1} / ${total}`;
+      document.getElementById('qPartBadge').textContent = q.part || 'Hóa 11';
+      document.getElementById('qText').textContent = q.q;
+      document.getElementById('diagramContainer').innerHTML = q.svg || '';
+      document.getElementById('progressBar').style.width = `${((currentIdx + 1) / total) * 100}%`;
+
+      const isInstant = currentMode === 'practice' || currentMode === 'remix', chosen = userAnswers[currentIdx], expBox = document.getElementById('explanationBox');
+      document.getElementById('optionsContainer').innerHTML = q.opts.map((opt, i) => {
+        let cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/15 font-medium transition";
+        if (isInstant && chosen !== null) {
+          if (i === q.ans) cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-emerald-400 bg-emerald-500/25 text-emerald-100 font-semibold";
+          else if (i === chosen) cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-rose-400 bg-rose-500/25 text-rose-100 font-semibold";
+          else cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-white/10 bg-white/5 opacity-60";
+        } else if (!isInstant && chosen === i) cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-cyan-400 bg-cyan-500/25 text-cyan-100 font-semibold";
+        return `<button onclick="selectOption(${i})" class="${cls}" ${isInstant && chosen !== null ? 'disabled' : ''}>${opt}</button>`;
+      }).join('');
+
+      if (isInstant && chosen !== null) {
+        expBox.classList.remove('hidden');
+        expBox.className = `mt-6 p-4 rounded-2xl border text-sm ${chosen === q.ans ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100' : 'border-rose-400/40 bg-rose-500/15 text-rose-100'}`;
+        expBox.innerHTML = chosen === q.ans ? `✅ <b>Chính xác!</b> ${q.exp}` : `❌ <b>Chưa đúng!</b> Đáp án đúng: <b>${q.opts[q.ans]}</b>.<br><span class="text-slate-200 mt-1 block">💡 <b>Giải thích:</b> ${q.exp}</span>`;
+      } else expBox.classList.add('hidden');
+
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('nextBtn').style.display = currentIdx === total - 1 ? 'none' : 'inline-block';
+    }
+
+    function selectOption(i) {
+      userAnswers[currentIdx] = i; const q = currentExam.questions[currentIdx], card = document.getElementById('questionCard');
+      if (currentMode === 'practice' || currentMode === 'remix') {
+        if (i === q.ans) { playCorrectSound(); confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } }); }
+        else { playWrongSound(); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+      }
+      renderQuestion();
+    }
+
+    const nextQuestion = () => { if (currentIdx < currentExam.questions.length - 1) { currentIdx++; renderQuestion(); } };
+    const prevQuestion = () => { if (currentIdx > 0) { currentIdx--; renderQuestion(); } };
+
+    function finishQuiz() {
+      clearInterval(timerInterval); const total = currentExam.questions.length; let correct = 0;
+      currentExam.questions.forEach((q, idx) => { if (userAnswers[idx] === q.ans) correct++; });
+      const score = ((correct / total) * 10).toFixed(2), elapsed = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+      const timeStr = `${Math.floor(elapsed / 60)}p ${elapsed % 60}s`;
+      saveLeaderboard({ name: user.name, cls: user.cls, exam: `${currentExam.title} [${currentExam.badge}]`, score: parseFloat(score), time: timeStr });
+      document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('resultScore').textContent = score;
+      document.getElementById('resultCorrect').textContent = `Đúng: ${correct}/${total}`;
+      document.getElementById('resultWrong').textContent = `Sai: ${total - correct}/${total}`;
+      document.getElementById('resultSubtitle').textContent = `${user.name} (${user.cls}) • ${currentExam.badge} • ${timeStr}`;
+      if (score >= 8) { playVictorySound(); confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } }); document.getElementById('resultEmoji').textContent = '🏆'; document.getElementById('resultTitle').textContent = 'Xuất sắc quá đỉnh!'; }
+      else if (score >= 5) { playCorrectSound(); document.getElementById('resultEmoji').textContent = '👏'; document.getElementById('resultTitle').textContent = 'Làm tốt lắm!'; }
+      else { playWrongSound(); document.getElementById('resultEmoji').textContent = '💪'; document.getElementById('resultTitle').textContent = 'Cố gắng thêm nhé!'; }
+      document.getElementById('reviewContainer').innerHTML = currentExam.questions.map((q, idx) => {
+        const ok = userAnswers[idx] === q.ans;
+        return `<div class="p-4 rounded-2xl border ${ok ? 'border-emerald-400/30 bg-emerald-500/10' : 'border-rose-400/30 bg-rose-500/10'} text-sm">
+          <p class="font-bold mb-1">Câu ${idx + 1}: ${q.q}</p>
+          <p class="text-xs mb-1">Bạn chọn: <b class="${ok ? 'text-emerald-300' : 'text-rose-300'}">${userAnswers[idx] !== null ? q.opts[userAnswers[idx]] : 'Chưa chọn'}</b> | Đáp án: <b class="text-emerald-300">${q.opts[q.ans]}</b></p>
+          <p class="text-xs text-slate-300">💡 ${q.exp}</p>
+        </div>`;
+      }).join('');
+    }
+
+    const retryQuiz = () => startQuiz(currentExam.id, currentMode);
+    const getLeaderboard = () => JSON.parse(localStorage.getItem('hoa11_hxh_lb') || '[]');
+    function saveLeaderboard(entry) { const lb = getLeaderboard(); lb.push(entry); lb.sort((a, b) => b.score - a.score); localStorage.setItem('hoa11_hxh_lb', JSON.stringify(lb.slice(0, 30))); }
+    function clearLeaderboard() { if (confirm('Xóa toàn bộ bảng xếp hạng?')) { localStorage.removeItem('hoa11_hxh_lb'); renderLeaderboard(); } }
+    function renderLeaderboard() {
+      const lb = getLeaderboard(), tbody = document.getElementById('leaderboardBody');
+      if (!lb.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Chưa có dữ liệu.</td></tr>`; return; }
+      tbody.innerHTML = lb.map((it, i) => `<tr class="border-b border-white/10 hover:bg-white/5"><td class="py-3 px-2 font-bold">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td><td class="py-3 px-2 font-semibold">${it.name}</td><td class="py-3 px-2">${it.cls}</td><td class="py-3 px-2 text-xs text-slate-300">${it.exam}</td><td class="py-3 px-2 font-bold text-cyan-300">${it.score.toFixed(2)}</td><td class="py-3 px-2 text-xs text-slate-300">${it.time}</td></tr>`).join('');
+    }
+  </script>
+</body>
+</html>
