@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Luyện Hóa Học 11 Pro | source by hxh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.4s ease-in-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.3s ease-out forwards; }
+  </style>
+</head>
+<body class="text-white transition-colors duration-300">
+  <header class="sticky top-0 z-40 glass px-4 py-3 shadow-lg">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 to-fuchsia-500 flex items-center justify-center font-extrabold text-xl shadow-md">H</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Hóa Học 11 Pro</h1>
+          <p class="text-xs text-cyan-300 font-medium">Cấu trúc 4 đợt • source by hxh</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="px-3 py-1.5 rounded-lg bg-amber-500/80 hover:bg-amber-400 text-slate-900 text-xs font-bold flex items-center gap-1.5 transition shadow cursor-pointer">
+          <span>📂</span>
+          <span>Chọn MP3 riêng</span>
+          <input type="file" id="customAudioInput" accept="audio/*" class="hidden" onchange="handleCustomAudio(event)">
+        </label>
+
+        <button id="musicBtn" onclick="toggleRemixMusic()" class="px-3 py-1.5 rounded-lg bg-fuchsia-600/80 hover:bg-fuchsia-500 text-xs font-semibold flex items-center gap-1.5 transition shadow">
+          <span id="musicIcon">🎵</span>
+          <span id="musicLabel">YouTube Remix: Tắt</span>
+        </button>
+
+        <button id="sfxBtn" onclick="toggleSfx()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          🔊 SFX: Bật
+        </button>
+
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          🌓 Giao diện
+        </button>
+
+        <div id="userBadge" class="hidden px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/30 text-xs font-semibold text-cyan-200"></div>
+      </div>
+    </div>
+
+    <div id="ytMiniBar" class="max-w-5xl mx-auto mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 font-bold shrink-0">YT</span>
+        <span id="ytStatusText" class="truncate text-slate-200">Nhạc động lực: DEADLINE MUSIC • TOP 30 Remix</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://youtu.be/xDIEeLnmEbE?si=G9yOcl-UeOZmnvpC" target="_blank" rel="noopener noreferrer"
+           class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-semibold transition">
+          Mở trên YouTube ↗
+        </a>
+        <button onclick="toggleYtDock()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 font-semibold transition">
+          Ẩn/Hiện player
+        </button>
+      </div>
+      <div id="ytPlayerDock" class="w-full hidden mt-1">
+        <div class="aspect-video max-w-md rounded-xl overflow-hidden border border-white/15 bg-black">
+          <div id="ytPlayerContainer" class="w-full h-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <audio id="customAudioPlayer" loop class="hidden"></audio>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    <section id="loginScreen" class="max-w-md mx-auto mt-8 glass rounded-3xl p-8 shadow-2xl pop-in">
+      <div class="text-center mb-6">
+        <div class="inline-block px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-300 text-xs font-semibold mb-3">
+          Ôn thi Cuối Học Kì 1 • source by hxh
+        </div>
+        <h2 class="text-2xl font-extrabold mb-1">Chào mừng bạn!</h2>
+        <p class="text-sm text-slate-300">Nhập Họ tên, Lớp để bắt đầu và lưu Bảng xếp hạng</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Họ và tên</label>
+          <input id="inputName" required type="text" placeholder="Ví dụ: Nguyễn Văn A"
+            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-400">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Lớp</label>
+          <input id="inputClass" required type="text" placeholder="Ví dụ: 11 Hóa / 11A1"
+            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 focus:border-cyan-400 focus:outline-none text-white placeholder-slate-400">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:from-cyan-400 hover:to-fuchsia-400 font-bold text-white shadow-lg transform hover:scale-[1.02] transition">
+          Vào luyện đề ngay 🚀
+        </button>
+      </form>
+    </section>
+
+    <section id="homeScreen" class="hidden space-y-6 pop-in">
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="tabRemix" onclick="switchHomeTab('remix')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-fuchsia-500 to-pink-600 shadow-lg transition ring-2 ring-fuchsia-300/60">
+          🔥 VỪA NGHE REMIX VỪA LÀM
+        </button>
+        <button id="tabPractice" onclick="switchHomeTab('practice')" class="px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition">
+          📚 PHẦN ÔN LUYỆN
+        </button>
+        <button id="tabExam" onclick="switchHomeTab('exam')" class="px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition">
+          ⏱️ PHẦN LÀM ĐỀ (45 phút)
+        </button>
+        <button id="tabLeaderboard" onclick="switchHomeTab('leaderboard')" class="px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition">
+          🏆 BẢNG XẾP HẠNG
+        </button>
+      </div>
+
+      <div id="sourceFilterBar" class="flex flex-wrap items-center justify-center gap-2">
+        <button id="filterAi" onclick="switchSourceFilter('ai')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shadow transition">
+          🤖 Đề AI làm
+        </button>
+        <button id="filterOrig" onclick="switchSourceFilter('orig')" class="px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition">
+          📁 Đề gốc + SVG
+        </button>
+        <button id="filterExtra" onclick="switchSourceFilter('extra')" class="px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition">
+          🧩 Đề mở rộng 6–8
+        </button>
+        <button id="filterAll" onclick="switchSourceFilter('all')" class="px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition">
+          ✨ Tất cả
+        </button>
+      </div>
+
+      <div id="modeBanner" class="glass rounded-2xl p-4 text-center text-sm text-fuchsia-200 border border-fuchsia-400/30"></div>
+      <div id="examsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="leaderboardPanel" class="hidden glass rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-xl font-bold flex items-center gap-2">🏆 Bảng Xếp Hạng</h3>
+          <button onclick="clearLeaderboard()" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-200 transition">Xóa lịch sử</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-white/15 text-slate-300">
+                <th class="py-3 px-2">Hạng</th>
+                <th class="py-3 px-2">Họ và tên</th>
+                <th class="py-3 px-2">Lớp</th>
+                <th class="py-3 px-2">Đề / Chế độ</th>
+                <th class="py-3 px-2">Điểm</th>
+                <th class="py-3 px-2">Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizScreen" class="hidden space-y-5 pop-in">
+      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="quizModeBadge" class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 font-semibold"></span>
+            <span id="quizSourceBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 font-bold"></span>
+          </div>
+          <h2 id="quizTitle" class="text-xl font-bold mt-1"></h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="timerBox" class="hidden px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 font-mono font-bold text-amber-300">45:00</div>
+          <button onclick="goHome()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold transition">← Thoát</button>
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div id="questionCard" class="glass rounded-3xl p-6 md:p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <span id="qCounter" class="text-xs font-bold uppercase tracking-wider text-cyan-300"></span>
+          <span id="qPartBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/30"></span>
+        </div>
+        <h3 id="qText" class="text-lg md:text-xl font-semibold leading-relaxed mb-4 whitespace-pre-line"></h3>
+        <div id="diagramContainer" class="mb-6"></div>
+        <div id="optionsContainer" class="space-y-3"></div>
+        <div id="explanationBox" class="hidden mt-6 p-4 rounded-2xl border text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-4 border-t border-white/10">
+          <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-semibold text-sm transition disabled:opacity-40">← Câu trước</button>
+          <div class="flex gap-2">
+            <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-sm shadow transition">Câu tiếp →</button>
+            <button id="submitBtn" onclick="finishQuiz()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 font-bold text-sm shadow transition">Nộp bài ✅</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="hidden max-w-3xl mx-auto space-y-6 pop-in">
+      <div class="glass rounded-3xl p-8 text-center shadow-2xl">
+        <div class="text-5xl mb-3" id="resultEmoji">🎉</div>
+        <h2 class="text-3xl font-extrabold mb-1" id="resultTitle">Hoàn thành!</h2>
+        <p class="text-slate-300 text-sm mb-6" id="resultSubtitle"></p>
+        <div class="inline-flex items-baseline gap-1 px-8 py-4 rounded-2xl bg-white/10 border border-white/20 mb-6">
+          <span id="resultScore" class="text-5xl font-extrabold text-cyan-300">0</span>
+          <span class="text-xl text-slate-300">/ 10 điểm</span>
+        </div>
+        <div class="flex flex-wrap justify-center gap-4 text-sm mb-6">
+          <div class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-semibold" id="resultCorrect">Đúng: 0</div>
+          <div class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-semibold" id="resultWrong">Sai: 0</div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="goHome()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold transition">Về trang chủ</button>
+          <button onclick="retryQuiz()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 font-bold shadow-lg transition">Làm lại đề này 🔄</button>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <h3 class="text-lg font-bold text-amber-300">📝 Chi tiết đáp án & Giải thích</h3>
+        <div id="reviewContainer" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-6 text-xs text-slate-400">
+    Hóa Học 11 • Nạp dữ liệu từ <code>exams-ai.js</code>, <code>exams-orig.js</code>, <code>exams-extra.js</code> • <span class="text-cyan-300 font-semibold">source by hxh</span>
+  </footer>
+
+  <!-- Nạp dữ liệu các đợt (nếu file chưa tạo ở đợt sau thì vẫn không làm sập trang) -->
+  <script src="./exams-ai.js" onerror="window.__missingFiles && window.__missingFiles.push('exams-ai.js')"></script>
+  <script src="./exams-orig.js" onerror="window.__missingFiles && window.__missingFiles.push('exams-orig.js')"></script>
+  <script src="./exams-extra.js" onerror="window.__missingFiles && window.__missingFiles.push('exams-extra.js')"></script>
+
+  <script>
+    window.__missingFiles = window.__missingFiles || [];
+    const YT_VIDEO_ID = 'xDIEeLnmEbE';
+
+    let audioCtx = null, sfxEnabled = true, remixPlaying = false, activeMusicSource = 'none';
+    let remixInterval = null, beatStep = 0, customAudioUrl = null, customAudioName = '', repoAudioAvailable = false;
+    let ytPlayer = null, ytReady = false, ytEmbedBlocked = false, pendingYtPlay = false;
+
+    (function loadYouTubeApi() {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    })();
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('ytPlayerContainer', {
+        videoId: YT_VIDEO_ID,
+        playerVars: { autoplay: 0, controls: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+        events: {
+          onReady: () => { ytReady = true; if (pendingYtPlay) { pendingYtPlay = false; playYouTubeMusic(); } },
+          onError: () => {
+            ytEmbedBlocked = true;
+            document.getElementById('ytStatusText').textContent = 'YouTube hạn chế nhúng — bấm "Mở trên YouTube ↗" hoặc dùng beat/MP3.';
+            if (activeMusicSource === 'youtube') { stopSynthBeat(); startSynthBeat(); }
+          }
+        }
+      });
+    };
+
+    function toggleYtDock() { document.getElementById('ytPlayerDock').classList.toggle('hidden'); }
+
+    (function checkRepoAudio() {
+      const player = document.getElementById('customAudioPlayer');
+      const testAudio = new Audio('./audio/remix.mp3');
+      testAudio.addEventListener('canplaythrough', () => { repoAudioAvailable = true; if (!customAudioUrl) { player.src = './audio/remix.mp3'; player.volume = 0.6; } }, { once: true });
+      testAudio.addEventListener('error', () => { repoAudioAvailable = false; }, { once: true });
+    })();
+
+    function initAudio() {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function handleCustomAudio(e) {
+      const file = e.target.files[0]; if (!file) return;
+      if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+      customAudioUrl = URL.createObjectURL(file);
+      customAudioName = file.name.length > 18 ? file.name.slice(0, 15) + '...' : file.name;
+      const p = document.getElementById('customAudioPlayer'); p.src = customAudioUrl; p.volume = 0.6;
+      stopAllMusic(); startMusic();
+    }
+
+    function playTone(freqs, type, dur, stepGap, vol) {
+      if (!sfxEnabled) return; initAudio(); const now = audioCtx.currentTime;
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f, now + i * stepGap);
+        gain.gain.setValueAtTime(vol, now + i * stepGap);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * stepGap + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * stepGap); osc.stop(now + i * stepGap + dur + 0.02);
+      });
+    }
+    const playCorrectSound = () => playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.25, 0.06, 0.18);
+    const playWrongSound = () => playTone([220, 140], 'sawtooth', 0.25, 0.05, 0.14);
+    const playVictorySound = () => playTone([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], 'sine', 0.35, 0.1, 0.2);
+
+    function startSynthBeat() {
+      initAudio(); beatStep = 0; activeMusicSource = 'synth';
+      const bass = [110, 110, 130.8, 110, 98, 98, 146.8, 130.8];
+      const lead = [440, 0, 523.2, 440, 659.2, 0, 587.3, 523.2, 440, 0, 523.2, 659.2, 784, 659.2, 523.2, 392];
+      remixInterval = setInterval(() => {
+        const now = audioCtx.currentTime;
+        if (beatStep % 2 === 0) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.frequency.setValueAtTime(150, now); o.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+          g.gain.setValueAtTime(0.3, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.21);
+        } else {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(bass[Math.floor(beatStep / 2) % bass.length], now);
+          g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.17);
+        }
+        const n = lead[beatStep % lead.length];
+        if (n > 0) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'square'; o.frequency.setValueAtTime(n, now);
+          g.gain.setValueAtTime(0.03, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.15);
+        }
+        beatStep++;
+      }, 230);
+      document.getElementById('musicLabel').textContent = 'Beat Remix: Đang phát';
+    }
+    const stopSynthBeat = () => { clearInterval(remixInterval); remixInterval = null; };
+
+    function playYouTubeMusic() {
+      activeMusicSource = 'youtube'; document.getElementById('ytPlayerDock').classList.remove('hidden');
+      if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        try { ytPlayer.unMute(); ytPlayer.setVolume(70); ytPlayer.playVideo(); document.getElementById('musicLabel').textContent = 'YouTube: Đang phát'; }
+        catch { startSynthBeat(); }
+      } else { pendingYtPlay = true; document.getElementById('musicLabel').textContent = 'YouTube: Đang tải...'; }
+    }
+
+    function stopAllMusic() {
+      stopSynthBeat(); pendingYtPlay = false; document.getElementById('customAudioPlayer').pause();
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') { try { ytPlayer.pauseVideo(); } catch {} }
+      remixPlaying = false; activeMusicSource = 'none';
+      const btn = document.getElementById('musicBtn');
+      document.getElementById('musicLabel').textContent = customAudioUrl ? 'MP3: Tắt' : 'YouTube Remix: Tắt';
+      btn.classList.remove('bg-emerald-500'); btn.classList.add('bg-fuchsia-600/80');
+    }
+
+    function startMusic() {
+      const btn = document.getElementById('musicBtn'); remixPlaying = true;
+      btn.classList.remove('bg-fuchsia-600/80'); btn.classList.add('bg-emerald-500');
+      if (customAudioUrl || repoAudioAvailable) {
+        document.getElementById('customAudioPlayer').play().catch(() => {});
+        activeMusicSource = customAudioUrl ? 'custom' : 'repo';
+        document.getElementById('musicLabel').textContent = `MP3: ${customAudioName || 'remix.mp3'}`;
+      } else if (!ytEmbedBlocked) playYouTubeMusic(); else startSynthBeat();
+    }
+
+    const toggleRemixMusic = () => remixPlaying ? stopAllMusic() : startMusic();
+    const toggleSfx = () => { sfxEnabled = !sfxEnabled; document.getElementById('sfxBtn').textContent = sfxEnabled ? '🔊 SFX: Bật' : '🔇 SFX: Tắt'; };
+    const toggleTheme = () => document.body.classList.toggle('glass-light');
+
+    function getAllExams() {
+      const ai = Array.isArray(window.AI_EXAMS) ? window.AI_EXAMS : [];
+      const orig = Array.isArray(window.ORIG_EXAMS) ? window.ORIG_EXAMS : [];
+      const extra = Array.isArray(window.EXTRA_EXAMS) ? window.EXTRA_EXAMS : [];
+      return [...ai, ...orig, ...extra];
+    }
+
+    let user = { name: '', cls: '' }, homeTab = 'remix', sourceFilter = 'ai';
+    let currentMode = 'remix', currentExam = null, currentIdx = 0, userAnswers = [];
+    let timerInterval = null, secondsLeft = 45 * 60, startTime = 0;
+
+    function handleLogin(e) {
+      e.preventDefault();
+      user.name = document.getElementById('inputName').value.trim();
+      user.cls = document.getElementById('inputClass').value.trim();
+      if (!user.name || !user.cls) return;
+      document.getElementById('userBadge').textContent = `👤 ${user.name} • ${user.cls}`;
+      document.getElementById('userBadge').classList.remove('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      switchHomeTab('remix');
+    }
+
+    function goHome() {
+      clearInterval(timerInterval); stopAllMusic();
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      renderHome();
+    }
+
+    function switchHomeTab(tab) {
+      homeTab = tab;
+      ['remix', 'practice', 'exam', 'leaderboard'].forEach(t => {
+        const el = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+        el.className = t === tab
+          ? "px-6 py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-fuchsia-500 to-pink-600 shadow-lg transition ring-2 ring-fuchsia-300/60"
+          : "px-6 py-3 rounded-2xl font-bold text-sm glass hover:bg-white/20 transition";
+      });
+      renderHome();
+    }
+
+    function switchSourceFilter(filter) {
+      sourceFilter = filter;
+      const activeCls = "px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 shadow transition";
+      const idleCls = "px-4 py-2 rounded-xl text-xs font-bold glass hover:bg-white/20 transition";
+      ['ai', 'orig', 'extra', 'all'].forEach(k => {
+        const id = 'filter' + k.charAt(0).toUpperCase() + k.slice(1);
+        document.getElementById(id).className = filter === k ? activeCls : idleCls;
+      });
+      renderHome();
+    }
+
+    function renderHome() {
+      const grid = document.getElementById('examsGrid'), lb = document.getElementById('leaderboardPanel');
+      const banner = document.getElementById('modeBanner'), filterBar = document.getElementById('sourceFilterBar');
+      if (homeTab === 'leaderboard') { grid.classList.add('hidden'); banner.classList.add('hidden'); filterBar.classList.add('hidden'); lb.classList.remove('hidden'); renderLeaderboard(); return; }
+      lb.classList.add('hidden'); grid.classList.remove('hidden'); banner.classList.remove('hidden'); filterBar.classList.remove('hidden');
+
+      const all = getAllExams();
+      const missingNotice = !all.length
+        ? `<div class="mt-2 text-amber-300 text-xs">Chưa thấy file đề: hãy tạo tiếp <code>exams-ai.js</code> (Đợt 2), <code>exams-orig.js</code> (Đợt 3), <code>exams-extra.js</code> (Đợt 4) ở thư mục gốc.</div>`
+        : '';
+
+      banner.innerHTML = (homeTab === 'remix'
+        ? `🔥 <b>REMIX & LÀM BÀI:</b> Tự động bật nhạc YouTube động lực hoặc MP3 riêng, giải thích ngay khi làm sai.`
+        : homeTab === 'practice'
+        ? `📚 <b>ÔN LUYỆN:</b> Không giới hạn thời gian, giải thích chi tiết từng câu.`
+        : `⏱️ <b>THI THỬ 45 PHÚT:</b> Nộp bài chấm điểm và lưu Bảng xếp hạng.`) + missingNotice;
+
+      const list = sourceFilter === 'all' ? all : all.filter(e => e.source === sourceFilter);
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-3xl p-6 text-center text-sm text-slate-300">Nhóm này chưa có dữ liệu. Hãy dán file <code>.js</code> tương ứng ở đợt kế tiếp.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(ex => `
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between hover:border-cyan-400/50 transition transform hover:-translate-y-1 shadow-xl">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${ex.source === 'ai' ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40' : ex.source === 'orig' ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'bg-fuchsia-500/20 text-fuchsia-300'}">${ex.badge || 'Đề ôn tập'}</span>
+              <span class="text-xs text-slate-300">${ex.questions.length} câu</span>
+            </div>
+            <h3 class="text-lg font-bold mb-1">${ex.title}</h3>
+            <p class="text-xs text-slate-300 mb-5">${ex.subtitle || ''}</p>
+          </div>
+          <button onclick="startQuiz(${ex.id}, '${homeTab}')" class="w-full py-2.5 rounded-xl font-bold text-sm ${homeTab === 'remix' ? 'bg-gradient-to-r from-fuchsia-500 to-pink-500' : homeTab === 'practice' ? 'bg-cyan-500 text-slate-950' : 'bg-gradient-to-r from-emerald-500 to-teal-500'} shadow transition">
+            ${homeTab === 'remix' ? 'Bật Remix & Làm Ngay 🔥' : homeTab === 'practice' ? 'Vào Ôn Luyện 📖' : 'Bắt Đầu Thi Thử ⏱️'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function startQuiz(examId, mode) {
+      currentExam = getAllExams().find(e => e.id === examId);
+      if (!currentExam) return;
+      currentMode = mode; currentIdx = 0; userAnswers = new Array(currentExam.questions.length).fill(null); startTime = Date.now();
+      if (mode === 'remix' && !remixPlaying) startMusic();
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      document.getElementById('quizModeBadge').textContent = mode === 'remix' ? '🔥 REMIX & CHILL' : mode === 'practice' ? '📚 ÔN LUYỆN' : '⏱️ THI THỬ';
+      document.getElementById('quizSourceBadge').textContent = currentExam.badge || 'Đề ôn tập';
+      document.getElementById('quizTitle').textContent = currentExam.title;
+      const timerBox = document.getElementById('timerBox'); clearInterval(timerInterval);
+      if (mode === 'exam') {
+        secondsLeft = 45 * 60; timerBox.classList.remove('hidden'); updateTimerUI();
+        timerInterval = setInterval(() => { secondsLeft--; updateTimerUI(); if (secondsLeft <= 0) { clearInterval(timerInterval); finishQuiz(); } }, 1000);
+      } else timerBox.classList.add('hidden');
+      renderQuestion();
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      document.getElementById('timerBox').textContent = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = currentExam.questions[currentIdx], total = currentExam.questions.length;
+      document.getElementById('qCounter').textContent = `CÂU ${currentIdx + 1} / ${total}`;
+      document.getElementById('qPartBadge').textContent = q.part || 'Hóa 11';
+      document.getElementById('qText').textContent = q.q;
+      document.getElementById('diagramContainer').innerHTML = q.svg || '';
+      document.getElementById('progressBar').style.width = `${((currentIdx + 1) / total) * 100}%`;
+
+      const isInstant = currentMode === 'practice' || currentMode === 'remix', chosen = userAnswers[currentIdx], expBox = document.getElementById('explanationBox');
+      document.getElementById('optionsContainer').innerHTML = q.opts.map((opt, i) => {
+        let cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-white/15 bg-white/5 hover:bg-white/15 font-medium transition";
+        if (isInstant && chosen !== null) {
+          if (i === q.ans) cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-emerald-400 bg-emerald-500/25 text-emerald-100 font-semibold";
+          else if (i === chosen) cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-rose-400 bg-rose-500/25 text-rose-100 font-semibold";
+          else cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-white/10 bg-white/5 opacity-60";
+        } else if (!isInstant && chosen === i) cls = "w-full text-left px-5 py-3.5 rounded-2xl border border-cyan-400 bg-cyan-500/25 text-cyan-100 font-semibold";
+        return `<button onclick="selectOption(${i})" class="${cls}" ${isInstant && chosen !== null ? 'disabled' : ''}>${opt}</button>`;
+      }).join('');
+
+      if (isInstant && chosen !== null) {
+        expBox.classList.remove('hidden');
+        expBox.className = `mt-6 p-4 rounded-2xl border text-sm ${chosen === q.ans ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100' : 'border-rose-400/40 bg-rose-500/15 text-rose-100'}`;
+        expBox.innerHTML = chosen === q.ans ? `✅ <b>Chính xác!</b> ${q.exp}` : `❌ <b>Chưa đúng!</b> Đáp án đúng: <b>${q.opts[q.ans]}</b>.<br><span class="text-slate-200 mt-1 block">💡 <b>Giải thích:</b> ${q.exp}</span>`;
+      } else expBox.classList.add('hidden');
+
+      document.getElementById('prevBtn').disabled = currentIdx === 0;
+      document.getElementById('nextBtn').style.display = currentIdx === total - 1 ? 'none' : 'inline-block';
+    }
+
+    function selectOption(i) {
+      userAnswers[currentIdx] = i; const q = currentExam.questions[currentIdx], card = document.getElementById('questionCard');
+      if (currentMode === 'practice' || currentMode === 'remix') {
+        if (i === q.ans) { playCorrectSound(); confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } }); }
+        else { playWrongSound(); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+      }
+      renderQuestion();
+    }
+
+    const nextQuestion = () => { if (currentIdx < currentExam.questions.length - 1) { currentIdx++; renderQuestion(); } };
+    const prevQuestion = () => { if (currentIdx > 0) { currentIdx--; renderQuestion(); } };
+
+    function finishQuiz() {
+      clearInterval(timerInterval); const total = currentExam.questions.length; let correct = 0;
+      currentExam.questions.forEach((q, idx) => { if (userAnswers[idx] === q.ans) correct++; });
+      const score = ((correct / total) * 10).toFixed(2), elapsed = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+      const timeStr = `${Math.floor(elapsed / 60)}p ${elapsed % 60}s`;
+      saveLeaderboard({ name: user.name, cls: user.cls, exam: `${currentExam.title} [${currentExam.badge || 'Đề'}]`, score: parseFloat(score), time: timeStr });
+      document.getElementById('quizScreen').classList.add('hidden'); document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('resultScore').textContent = score;
+      document.getElementById('resultCorrect').textContent = `Đúng: ${correct}/${total}`;
+      document.getElementById('resultWrong').textContent = `Sai: ${total - correct}/${total}`;
+      document.getElementById('resultSubtitle').textContent = `${user.name} (${user.cls}) • ${currentExam.badge || ''} • ${timeStr}`;
+      if (score >= 8) { playVictorySound(); confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } }); document.getElementById('resultEmoji').textContent = '🏆'; document.getElementById('resultTitle').textContent = 'Xuất sắc quá đỉnh!'; }
+      else if (score >= 5) { playCorrectSound(); document.getElementById('resultEmoji').textContent = '👏'; document.getElementById('resultTitle').textContent = 'Làm tốt lắm!'; }
+      else { playWrongSound(); document.getElementById('resultEmoji').textContent = '💪'; document.getElementById('resultTitle').textContent = 'Cố gắng thêm nhé!'; }
+      document.getElementById('reviewContainer').innerHTML = currentExam.questions.map((q, idx) => {
+        const ok = userAnswers[idx] === q.ans;
+        return `<div class="p-4 rounded-2xl border ${ok ? 'border-emerald-400/30 bg-emerald-500/10' : 'border-rose-400/30 bg-rose-500/10'} text-sm">
+          <p class="font-bold mb-1">Câu ${idx + 1}: ${q.q}</p>
+          <p class="text-xs mb-1">Bạn chọn: <b class="${ok ? 'text-emerald-300' : 'text-rose-300'}">${userAnswers[idx] !== null ? q.opts[userAnswers[idx]] : 'Chưa chọn'}</b> | Đáp án: <b class="text-emerald-300">${q.opts[q.ans]}</b></p>
+          <p class="text-xs text-slate-300">💡 ${q.exp}</p>
+        </div>`;
+      }).join('');
+    }
+
+    const retryQuiz = () => startQuiz(currentExam.id, currentMode);
+    const getLeaderboard = () => JSON.parse(localStorage.getItem('hoa11_hxh_lb') || '[]');
+    function saveLeaderboard(entry) { const lb = getLeaderboard(); lb.push(entry); lb.sort((a, b) => b.score - a.score); localStorage.setItem('hoa11_hxh_lb', JSON.stringify(lb.slice(0, 30))); }
+    function clearLeaderboard() { if (confirm('Xóa toàn bộ bảng xếp hạng?')) { localStorage.removeItem('hoa11_hxh_lb'); renderLeaderboard(); } }
+    function renderLeaderboard() {
+      const lb = getLeaderboard(), tbody = document.getElementById('leaderboardBody');
+      if (!lb.length) { tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Chưa có dữ liệu.</td></tr>`; return; }
+      tbody.innerHTML = lb.map((it, i) => `<tr class="border-b border-white/10 hover:bg-white/5"><td class="py-3 px-2 font-bold">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td><td class="py-3 px-2 font-semibold">${it.name}</td><td class="py-3 px-2">${it.cls}</td><td class="py-3 px-2 text-xs text-slate-300">${it.exam}</td><td class="py-3 px-2 font-bold text-cyan-300">${it.score.toFixed(2)}</td><td class="py-3 px-2 text-xs text-slate-300">${it.time}</td></tr>`).join('');
+    }
+  </script>
+</body>
+</html>
